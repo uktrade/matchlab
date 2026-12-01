@@ -20,7 +20,7 @@ dependencies = [
     "adbc-driver-manager>=1.9.0",
     "duckdb>=1.1.1",
     "faker>=36.1.1",
-    "fastdsu>=0.0.0",
+    "fastdsu>=0.1.1",
     "frozendict>=2.4.6",
     "pandas>=2.3.3",
     "platformdirs>=4.5.0",
@@ -63,7 +63,7 @@ typing = [
 "Repository" = "https://github.com/uktrade/matchlab.git"
 
 [build-system]
-requires = ["setuptools-scm>=8", "setuptools>=64"]
+requires = ["setuptools-scm>=8", "setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 # Presence enables setuptools-scm
@@ -76,6 +76,7 @@ package = true
 constraint-dependencies = [
     "filelock>=3.20.3",
     "setuptools-scm>=9.2.0",
+    "setuptools>=84.2.1",
     "urllib3>=2.6.3",
     "virtualenv>=20.36.1",
 ]
