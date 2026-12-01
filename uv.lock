@@ -13,6 +13,7 @@ resolution-markers = [
 [manifest]
 constraints = [
     { name = "filelock", specifier = ">=3.20.3" },
+    { name = "setuptools", specifier = ">=84.2.1" },
     { name = "setuptools-scm", specifier = ">=9.2.0" },
     { name = "urllib3", specifier = ">=2.6.3" },
     { name = "virtualenv", specifier = ">=20.36.1" },
@@ -271,15 +272,15 @@ wheels = [
 
 [[package]]
 name = "fastdsu"
-version = "0.0.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a6/c7/a988cc15f568e42d15ed76a29e089e3dfac757dc590610f41161b39d7288/fastdsu-0.0.0.tar.gz", hash = "sha256:ebaf712832bbe0c0bb041a678462d4759bc3d5b34e5618d1b849cc88a5dc19af", size = 38119, upload-time = "2026-09-04T11:27:13.217Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c9/2e/e596b0aae1df3dc96d8a5f45f0eba9c95846350472b1a832550b3fe05dac/fastdsu-0.1.1.tar.gz", hash = "sha256:b188cb6e073cdf3cf014b48b7ba1958b01cd405b6b31e64dcbf99d79d451b89d", size = 43412, upload-time = "2026-12-01T17:06:03.409Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/9c/1e/55ea3ec4a8c6a37e6b5e72fbd50fba1e241adc730b022d64ed74e4eaff78/fastdsu-0.0.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:0c746377601ab55dfa8b4bcab53392aa3679e789867ebda47d892961ba5ca9c6", size = 2710490, upload-time = "2026-09-04T11:27:05.343Z" },
-    { url = "https://files.pythonhosted.org/packages/a3/43/906cfe4d214e145e65003661383ac9a11f7edda74e7f06c138e761c4e985/fastdsu-0.0.0-cp311-abi3-macosx_11_0_x86_64.whl", hash = "sha256:68b533ea5e5a53c2a41a3f2f055302c0d6e806953e533876f9c34b3c40911846", size = 2912921, upload-time = "2026-09-04T11:27:07.068Z" },
-    { url = "https://files.pythonhosted.org/packages/ed/04/4f178d4315f6f05ef4623190c8efbb09dda5ea30e9723fcb22dd4e2fee23/fastdsu-0.0.0-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:737d1e2461035a3739771c75c961de81aea23da42947eea60368c5b32fe6917b", size = 3156511, upload-time = "2026-09-04T11:27:08.714Z" },
-    { url = "https://files.pythonhosted.org/packages/45/dd/0e1e8fdc67e659efaf64a99fb87bcec7c6f6c9f32775d38079b7988610c4/fastdsu-0.0.0-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:d2d81268d35c2f804df5d6d7d98f27dfa1c7b42d04c9674043fe28dca6bf9a07", size = 3237334, upload-time = "2026-09-04T11:27:10.34Z" },
-    { url = "https://files.pythonhosted.org/packages/b9/bb/53331c8a06743df893f89eda58aecf82f7bb7d203c0b5cdcb84f32e83d6a/fastdsu-0.0.0-cp311-abi3-win_amd64.whl", hash = "sha256:bc46ad7347ef8c9f78bdcfd62644395610a1bfc6f6f67749a772c45173fda189", size = 2874853, upload-time = "2026-09-04T11:27:11.768Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/ba/e8cfaf3eb5cbbbc262a492657eacf9768b302358d3d6f767d84de2d9ca5c/fastdsu-0.1.1-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:8b405c5092ca7c96044453dbcf9fdfdd17b4f6814a31d1e98e73281fdbb29445", size = 2909499, upload-time = "2026-12-01T17:05:55.01Z" },
+    { url = "https://files.pythonhosted.org/packages/17/e0/a11bb7acace0a7991fbdfc73bb35ccb2bcf208e771f0c5977a3c61e17893/fastdsu-0.1.1-cp311-abi3-macosx_11_0_x86_64.whl", hash = "sha256:cd98877149ee060686d35e46e3db76275a58a03af6f3d8675b439b28ca165d60", size = 3112619, upload-time = "2026-12-01T17:05:56.828Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/00/ac37b1c8c9ac39d756e58af777561a557eb14f4eee543f7c992de9da0464/fastdsu-0.1.1-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:2e435f3919f5dfcec51e2c3c12ac278c6897652041bbe25b32d8453261a1572e", size = 3365805, upload-time = "2026-12-01T17:05:58.406Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/39/f523848e846b397106f42f0c415cd3ce6f1c06fdd8716276086429b9d960/fastdsu-0.1.1-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:d08c87d4f2bd947090e35feda575f87f6d408b874922c7f44a188422b3af931c", size = 3449747, upload-time = "2026-12-01T17:06:00.121Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/20/0785926c09325f76fb5496cfd76656fb00014330ab2ba9fbeed523adc208/fastdsu-0.1.1-cp311-abi3-win_amd64.whl", hash = "sha256:50288dbc5d696da3070496eec4e0f7dfcf7672bdbc06acd55e649ccbfef004db", size = 3060766, upload-time = "2026-12-01T17:06:02.126Z" },
 ]
 
 [[package]]
@@ -658,7 +659,7 @@ requires-dist = [
     { name = "adbc-driver-manager", specifier = ">=1.9.0" },
     { name = "duckdb", specifier = ">=1.1.1" },
     { name = "faker", specifier = ">=36.1.1" },
-    { name = "fastdsu", specifier = ">=0.0.0" },
+    { name = "fastdsu", specifier = ">=0.1.1" },
     { name = "frozendict", specifier = ">=2.4.6" },
     { name = "pandas", specifier = ">=2.3.3" },
     { name = "platformdirs", specifier = ">=4.5.0" },
@@ -1419,11 +1420,11 @@ wheels = [
 
 [[package]]
 name = "setuptools"
-version = "84.0.0"
+version = "84.2.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6d/44/f5da03a8ef95d369145c5bb53050e7877c9f3d312e128605fd9504829143/setuptools-84.0.0.tar.gz", hash = "sha256:f4695c21257f0d9b537ec2692c941d02ee143b7cc1276941349a546573b2ef73", size = 1168449, upload-time = "2026-08-08T18:27:58.365Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc", size = 1230289, upload-time = "2026-10-20T19:01:37.742Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/95/9c/c510029fc6ef33a6275cd2c5d3cecd6613dfd6aa401d57c54f1c18852ccf/setuptools-84.0.0-py3-none-any.whl", hash = "sha256:51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670", size = 818216, upload-time = "2026-08-08T18:27:56.719Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", size = 876263, upload-time = "2026-10-20T19:01:35.678Z" },
 ]
 
 [[package]]
