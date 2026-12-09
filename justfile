@@ -1,3 +1,5 @@
+#!/usr/bin/env just --justfile
+
 # Run the test suite
 test *ARGS:
     uv run pytest {{ARGS}}
@@ -21,10 +23,10 @@ docs:
 
 # Reformat and lint
 format:
-    uvx ruff@latest format .
-    uvx ruff@latest check . --fix
-    uvx uv-sort@latest pyproject.toml
+    uv run ruff format .
+    uv run ruff check . --fix
+    uv run uv-sort pyproject.toml
 
 # Run type checking
 check *ARGS:
-    uvx ty@latest check --output-format concise {{ARGS}}
+    uv run ty check --output-format concise {{ARGS}}
