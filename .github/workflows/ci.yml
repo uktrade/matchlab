@@ -17,13 +17,11 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
     - name: Setup toolchain
-      uses: ./.github/actions/setup-toolchain
+      uses: uktrade/actions-data-matching/setup-toolchain@2af1d951d7005d00cd4352d17f201c61ca9a0145 # v2.0.0
       with:
         python-version: ${{ matrix.python-version }}
+        enable-cache: "true"
 
     - name: Run tests
       run: just test
@@ -32,11 +30,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
     - name: Setup toolchain
-      uses: ./.github/actions/setup-toolchain
+      uses: uktrade/actions-data-matching/setup-toolchain@2af1d951d7005d00cd4352d17f201c61ca9a0145 # v2.0.0
+      with:
+        python-version: "3.11"
+        enable-cache: "true"
 
     - name: Format and lint
       run: just format
@@ -50,15 +48,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup toolchain
+        uses: uktrade/actions-data-matching/setup-toolchain@2af1d951d7005d00cd4352d17f201c61ca9a0145 # v2.0.0
         with:
           fetch-depth: 0
-
-      - name: Setup toolchain
-        uses: ./.github/actions/setup-toolchain
-        with:
+          python-version: "3.11"
           install-just: "false"
+          enable-cache: "true"
 
       - name: Build the package
         run: uv build

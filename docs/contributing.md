@@ -116,7 +116,7 @@ To help reviewers prioritise their time, declare any use of AI in your PR commen
 
 ### Actions
 
-To avoid supply chain attacks, we [pin all actions in workflows](https://codeql.github.com/codeql-query-help/actions/actions-unpinned-tag/).
+To avoid supply chain attacks, we [pin every action from outside the uktrade organisation](https://codeql.github.com/codeql-query-help/actions/actions-unpinned-tag/) to a full commit SHA. Actions from uktrade, such as our shared [`setup-toolchain`](https://github.com/uktrade/actions-data-matching/tree/main/setup-toolchain), don't need pinning, though pinning them does no harm.
 
 When upgrading actions, we expect PR comments to confirm that the new commit is safe. You need to cover:
 
