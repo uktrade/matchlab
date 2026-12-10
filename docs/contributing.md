@@ -62,6 +62,8 @@ We release matchlab by creating and publishing a GitHub release from `main`. Tag
 
 Publishing the release triggers the CD workflow, which builds and publishes the Python package to PyPI and deploys the documentation to GitHub Pages.
 
+Only maintainers can create `v*` tags. The PyPI publish waits for approval from a member of `data-matching-service`. To approve it, open the workflow run and use "Review deployments".
+
 ## Standards
 
 ### Code
