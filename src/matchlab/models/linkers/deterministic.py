@@ -7,6 +7,7 @@ import duckdb
 import polars as pl
 from pydantic import Field, field_validator
 
+from matchlab.core.duckdb import connect
 from matchlab.core.logging import logger
 from matchlab.core.sql import SQLCondition, SQLQuery
 from matchlab.models import comparison
@@ -88,7 +89,7 @@ class DeterministicLinker(Linker):
         If comparisons is a nested list, applies each round sequentially,
         removing matched records from the pool after each round.
         """
-        con: duckdb.DuckDBPyConnection = duckdb.connect(":memory:")
+        con: duckdb.DuckDBPyConnection = connect(config={"explain_output": "all"})
         try:
             all_matches: list[pl.DataFrame] = []
             remaining_left, remaining_right = left, right
@@ -169,9 +170,7 @@ class DeterministicLinker(Linker):
         self, con: duckdb.DuckDBPyConnection, query: SQLQuery
     ) -> int:
         """Get max cardinality estimate from DuckDB plan, or -1 if unavailable."""
-        explain = con.execute(
-            f"PRAGMA explain_output = 'all'; EXPLAIN (FORMAT json) {query}"
-        ).fetchall()
+        explain = con.execute(f"EXPLAIN (FORMAT json) {query}").fetchall()
         plans = {k: json.loads(v) for k, v in dict(explain).items()}
 
         estimates: list[dict] = []

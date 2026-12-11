@@ -139,6 +139,10 @@ entities.collect()
 
 `resources` is keyed by resource name. Miss any out and `load()` says so before rebuilding anything.
 
+!!! warning "Only load documents you trust"
+
+    Treat a document as code. It can't carry Python, but it does carry SQL: `Clean` and `Group` expressions, comparison conditions, Splink settings, and the warehouse query a `RelationalDB` source runs with your credentials.
+
 ## Fingerprints transfer
 
 A rebuilt plan fingerprints identically to the plan that was dumped, given the same data. A store already holding the original's artifacts serves them to the rebuilt plan instead of redoing the work.
@@ -151,7 +155,7 @@ The sources decide it. A source's fingerprint folds in a hash of the rows it rea
 ## What a document can't carry
 
 * **Resources.** Only the name each one was given. Nothing secret enters a document.
-* **Code.** `location_class`, `model_class` and the rest are registry names.
+* **Python code.** `location_class`, `model_class` and the rest are registry names. SQL is a different matter. See [Loading](#loading).
 * **Labels.** [Publishing](./build-a-plan.md#publishing) is something you do to a collected result. Load, collect, then publish under whatever label that environment wants.
 * **Data.** Rows are read from the target's own warehouse.
 

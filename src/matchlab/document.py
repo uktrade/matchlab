@@ -226,6 +226,9 @@ def load(document: str | bytes, resources: Mapping[str, Any]) -> Step:
     Nothing is collected. This reconstructs the same lazy plan, so the returned step
     fingerprints identically to the one that was dumped, given the same data.
 
+    Only load documents from sources you trust. A document carries SQL, including the
+    warehouse query a source runs with the credentials in `resources`.
+
     Args:
         document: The JSON `dump` produced.
         resources: Name to object, for every resource the document names.

@@ -9,6 +9,7 @@ fits in a contract written against the `Store` ABC.
 from collections.abc import Iterator
 from pathlib import Path
 
+import duckdb
 import polars as pl
 import pytest
 
@@ -101,7 +102,48 @@ def test_stats_grows_with_data(tmp_path: Path, fp: Fingerprints) -> None:
         store.close()
 
 
+# -- untrusted store files -----------------------------------------------------------
+
+
+def test_table_runs_nothing(tmp_path: Path) -> None:
+    """Resetting an outdated store must not execute a table's name as SQL."""
+    path = tmp_path / "crafted.duckdb"
+    crafted = 'x"" CASCADE; CREATE TABLE pwned AS SELECT 1; --'
+    with duckdb.connect(str(path)) as connection:
+        connection.execute(f'CREATE TABLE "{crafted}" (a INT)')
+
+    store = DuckDBStore(path)
+    try:
+        tables = {
+            name
+            for (name,) in store.conn.execute(
+                "SELECT table_name FROM information_schema.tables"
+            ).fetchall()
+        }
+        assert "pwned" not in tables
+        with pytest.raises(duckdb.PermissionException):
+            store.conn.sql("SELECT * FROM read_csv('/etc/hostname')").fetchall()
+    finally:
+        store.close()
+
+
 # -- prune: DuckDB file hazards -------------------------------------------------------
+
+
+def test_prune_reopens_with_config(
+    tmp_path: Path, fp: Fingerprints, extract: pl.DataFrame, leaves: pl.DataFrame
+) -> None:
+    """Settings passed as `config` survive the reconnect a prune makes."""
+    store = DuckDBStore(tmp_path / "store.duckdb", config={"memory_limit": "1GB"})
+    try:
+        store.store_source(fp.src, "key", extract, leaves)
+        store.prune(keep=[fp.src])
+
+        limit = store.conn.execute("SELECT current_setting('memory_limit')").fetchone()
+        assert limit == ("953.6 MiB",)
+        assert not (tmp_path / "store.duckdb.prune-tmp").exists()
+    finally:
+        store.close()
 
 
 def test_prune_reclaims_disk_space(

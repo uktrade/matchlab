@@ -9,6 +9,7 @@ from collections.abc import Callable
 from typing import Any
 from unittest.mock import Mock, patch
 
+import duckdb
 import polars as pl
 import pytest
 
@@ -85,3 +86,16 @@ def test_recovers_planted(
 
     identical, report = linked.diff_model_edges(results, left=source)
     assert identical, report
+
+
+def test_naive_field_runs_nothing() -> None:
+    """A field name is only ever a column name, never SQL to run."""
+    crafted = "a = r.a); CREATE TABLE pwned_naive AS SELECT 1; --"
+    data = pl.DataFrame({"id": [1, 2], "a": ["x", "x"]})
+
+    with pytest.raises(duckdb.BinderException):
+        NaiveDeduper(id="id", unique_fields=[crafted]).dedupe(data)
+
+    assert not duckdb.sql(
+        "SELECT 1 FROM information_schema.tables WHERE table_name = 'pwned_naive'"
+    ).fetchall()

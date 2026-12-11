@@ -40,3 +40,14 @@ def test_splink_conformancy_error() -> None:
     assert "Right schema: id=Int64, postcode=String" in message
     assert "Columns only on left: ['company_name']" in message
     assert "Columns only on right: ['postcode']" in message
+
+
+def test_splink_settings_dict() -> None:
+    """Serialised settings are the settings themselves, never a path to a file."""
+    with pytest.raises(ValueError, match="JSON object"):
+        SplinkLinker(
+            left_id="id",
+            right_id="id",
+            linker_training_functions=[],
+            linker_settings='"/etc/settings.json"',
+        )

@@ -4,6 +4,9 @@
 that distinguishes it from `Select`.
 """
 
+from pathlib import Path
+
+import duckdb
 import polars as pl
 import pytest
 from pydantic import ValidationError
@@ -57,3 +60,15 @@ def test_clean_empty_rejected() -> None:
     """A `Clean` with nothing to derive is meaningless. 'No cleaning' is no `Clean`."""
     with pytest.raises(ValidationError):
         Clean(cleaning={})
+
+
+def test_clean_cannot_read_local(tmp_path: Path) -> None:
+    """A cleaning expression runs on a DuckDB connection with no file access."""
+    secret = tmp_path / "secret.csv"
+    secret.write_text("value\nhidden\n")
+    data = pl.DataFrame({"id": [1]})
+
+    with pytest.raises(duckdb.PermissionException):
+        Clean(cleaning={"leak": f"(SELECT value FROM read_csv('{secret}'))"}).apply(
+            data
+        )
