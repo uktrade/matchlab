@@ -409,7 +409,7 @@ print(result.describe())
 
 Nothing is inferred about what you are still using. matchlab does not watch which objects your program is holding. A store outlives the process that wrote it. You say what to keep.
 
-Pruning rewrites the store, which reopens its connection. Any session setting applied through `store.conn` (see [Keeping memory bounded](#keeping-memory-bounded)) has to be applied again afterwards.
+Pruning rewrites the store, which reopens its connection. Settings passed as `config` (see [Keeping memory bounded](#keeping-memory-bounded)) are applied again when it reopens.
 
 ### Starting from cold
 
@@ -438,9 +438,10 @@ The default store lives in your user cache directory. `mb.default_store().stats(
 An in-memory store (`mb.DuckDBStore(":memory:")`) is not limited to RAM. DuckDB spills table data to a temporary directory once it exceeds `memory_limit`. That defaults to about 80% of your machine's memory:
 
 ```python
-store = mb.DuckDBStore(":memory:")
-store.conn.execute("SET memory_limit = '4GB'")
-store.conn.execute("SET temp_directory = '/fast/scratch'")
+store = mb.DuckDBStore(
+    ":memory:",
+    config={"memory_limit": "4GB", "temp_directory": "/fast/scratch"},
+)
 ```
 
 That bounds the resident footprint without discarding anything. That's almost always what you want from a cache. Paged out is cheap to read back, deleted has to be recomputed.

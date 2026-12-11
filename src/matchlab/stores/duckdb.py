@@ -7,12 +7,14 @@ can point their own SQL at the `resolver_output` table. That is the whole point.
 """
 
 import os
+import re
+import shutil
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
-import duckdb
 import polars as pl
 
+from matchlab.core.duckdb import connect
 from matchlab.core.kinds import StepKind
 from matchlab.core.resolver_output import root_id_of
 from matchlab.core.schemas import (
@@ -29,6 +31,10 @@ from matchlab.stores.base import Fingerprint, PruneResult, Store, StoreStats
 # A store written by an older matchlab is recreated rather than half-read. That's the
 # honest failure mode for a cache.
 _SCHEMA_VERSION = 6
+
+# Every table a store has ever written has a name like this. Resetting an outdated
+# store drops only these, so a file someone else made can't direct what gets dropped.
+_STORE_TABLE = re.compile(r"[a-z][a-z0-9_]*")
 
 _SCHEMA_DDL = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -150,12 +156,39 @@ def _mint_cluster_id(leaves: list[int]) -> int:
 class DuckDBStore(Store):
     """Store collected artifacts in a DuckDB database, keyed by fingerprint."""
 
-    def __init__(self, path: str | Path = ":memory:") -> None:
-        """Open (or create) the store at `path`. Use `:memory:` for ephemeral stores."""
+    def __init__(
+        self, path: str | Path = ":memory:", config: Mapping[str, str] | None = None
+    ) -> None:
+        """Open (or create) the store at `path`. Use `:memory:` for ephemeral stores.
+
+        The connection can't read or write other files, make network requests, or load
+        extensions, and its settings can't be changed once it is open. A store file
+        may come from someone else, and this stops it from doing anything harmful.
+
+        Args:
+            path: The database file, or `:memory:`.
+            config: DuckDB settings to open the connection with, such as
+                `memory_limit` or `temp_directory`. They also apply after a prune.
+        """
         self.path = str(path)
+        self._config = dict(config or {})
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = duckdb.connect(self.path)
+        self._connect()
+
+    def _prune_directory(self) -> Path:
+        """The directory where `_rewrite` builds the new file.
+
+        It sits beside the store, so the swap is a rename within one filesystem. It is
+        a directory of its own, so the connection can be allowed to write there and
+        nowhere else.
+        """
+        path = Path(self.path).resolve()
+        return path.with_name(f"{path.name}.prune-tmp")
+
+    def _connect(self) -> None:
+        allowed = [] if self.path == ":memory:" else [self._prune_directory()]
+        self.conn = connect(self.path, config=self._config, allowed_directories=allowed)
         self._open_schema()
 
     def _open_schema(self) -> None:
@@ -173,9 +206,10 @@ class DuckDBStore(Store):
         # made it.
         for (table,) in self.conn.execute(
             "SELECT table_name FROM information_schema.tables "
-            "WHERE table_schema = 'main'"
+            "WHERE table_schema = 'main' AND table_type = 'BASE TABLE'"
         ).fetchall():
-            self.conn.execute(f'DROP TABLE IF EXISTS "{table}" CASCADE')
+            if _STORE_TABLE.fullmatch(table):
+                self.conn.execute(f'DROP TABLE IF EXISTS "{table}" CASCADE')
 
         self.conn.execute(_SCHEMA_DDL)
         self.conn.execute("INSERT INTO meta VALUES (?)", [_SCHEMA_VERSION])
@@ -419,9 +453,9 @@ class DuckDBStore(Store):
 
         **This reopens the connection.** That is the one internal detail anything
         outside this class needs to know about. Session settings applied through
-        `store.conn` (`memory_limit` and `temp_directory`, as the guide suggests) do
-        not survive. The store itself stays valid, so anything holding *it*, rather
-        than its connection, is unaffected.
+        `store.conn` do not survive, though settings passed as `config` do. The store
+        itself stays valid, so anything holding *it*, rather than its connection, is
+        unaffected.
 
         An in-memory store is purged but not rewritten. It has no file, and reopening
         one would hand back an empty database rather than a smaller one. Its freed
@@ -453,14 +487,15 @@ class DuckDBStore(Store):
         )
 
     def _rewrite(self) -> None:
-        """Copy the store into a fresh file and swap it in, returning freed space.
-
-        The temp file sits beside the store rather than in a temp directory, so the
-        swap is a rename within one filesystem and therefore atomic.
-        """
+        """Copy the store into a fresh file and swap it in, returning freed space."""
         path = Path(self.path).resolve()
-        temporary = path.with_name(f"{path.name}.prune-tmp")
-        temporary.unlink(missing_ok=True)
+        directory = self._prune_directory()
+        if directory.is_dir():
+            shutil.rmtree(directory)
+        else:
+            directory.unlink(missing_ok=True)  # an older matchlab's orphaned temp file
+        directory.mkdir()
+        temporary = directory / path.name
 
         database = self.conn.execute(
             "SELECT database_name FROM duckdb_databases() WHERE NOT internal LIMIT 1"
@@ -475,8 +510,8 @@ class DuckDBStore(Store):
         self.conn.close()
 
         os.replace(temporary, path)
-        self.conn = duckdb.connect(self.path)
-        self._open_schema()
+        shutil.rmtree(directory)
+        self._connect()
 
     # -- models -----------------------------------------------------------------------
 
