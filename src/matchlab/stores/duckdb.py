@@ -490,11 +490,7 @@ class DuckDBStore(Store):
         """Copy the store into a fresh file and swap it in, returning freed space."""
         path = Path(self.path).resolve()
         directory = self._prune_directory()
-        if directory.is_dir():
-            shutil.rmtree(directory)
-        else:
-            directory.unlink(missing_ok=True)  # an older matchlab's orphaned temp file
-        directory.mkdir()
+        directory.mkdir(mode=0o700)
         temporary = directory / path.name
 
         database = self.conn.execute(

@@ -130,6 +130,35 @@ def test_table_runs_nothing(tmp_path: Path) -> None:
 # -- prune: DuckDB file hazards -------------------------------------------------------
 
 
+@pytest.mark.parametrize("is_directory", [False, True])
+def test_prune_preserves_existing_path(
+    tmp_path: Path,
+    fp: Fingerprints,
+    extract: pl.DataFrame,
+    leaves: pl.DataFrame,
+    is_directory: bool,
+) -> None:
+    """Pruning refuses an existing temporary path without deleting its contents."""
+    store = DuckDBStore(tmp_path / "store.duckdb")
+    try:
+        store.store_source(fp.src, "key", extract, leaves)
+        temporary = tmp_path / "store.duckdb.prune-tmp"
+        if is_directory:
+            temporary.mkdir()
+            existing = temporary / "unrelated.txt"
+        else:
+            existing = temporary
+        existing.write_text("keep me")
+
+        with pytest.raises(FileExistsError):
+            store.prune(keep=[fp.src])
+
+        assert existing.read_text() == "keep me"
+        assert store.read_source_extract(fp.src).height == extract.height
+    finally:
+        store.close()
+
+
 def test_prune_reopens_with_config(
     tmp_path: Path, fp: Fingerprints, extract: pl.DataFrame, leaves: pl.DataFrame
 ) -> None:
