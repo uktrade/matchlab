@@ -2,11 +2,17 @@
 
 from typing import ClassVar
 
-import duckdb
 import polars as pl
 from pydantic import Field
+from sqlglot import exp
 
+from matchlab.core.duckdb import connect
 from matchlab.models.dedupers.base import Deduper
+
+
+def _column(table: str, name: str) -> str:
+    """`table.name`, with `name` quoted so it can only ever be a column name."""
+    return exp.column(name, table=table, quoted=True).sql(dialect="duckdb")
 
 
 class NaiveDeduper(Deduper):
@@ -32,7 +38,7 @@ class NaiveDeduper(Deduper):
 
         join_clause = []
         for field in self.unique_fields:
-            join_clause.append(f"l.{field} = r.{field}")
+            join_clause.append(f"{_column('l', field)} = {_column('r', field)}")
         join_clause_compiled = " and ".join(join_clause)
 
         # Add a row index so a genuine duplicate row (identical values, different
@@ -49,8 +55,8 @@ class NaiveDeduper(Deduper):
                 1.0 as score
             from (
                 select
-                    l.{self.id} as left_id,
-                    r.{self.id} as right_id
+                    {_column("l", self.id)} as left_id,
+                    {_column("r", self.id)} as right_id
                 from
                     df l
                 inner join df r on
@@ -62,14 +68,14 @@ class NaiveDeduper(Deduper):
                 where raw.left_id != raw.right_id;
         """
 
-        return (
-            duckdb.sql(sql)
-            .pl()
-            .with_columns(
-                [
-                    pl.col("left_id").cast(self._id_dtype),
-                    pl.col("right_id").cast(self._id_dtype),
-                    pl.col("score").cast(pl.Float32),
-                ]
-            )
+        with connect() as connection:
+            connection.register("df", df)
+            pairs = connection.sql(sql).pl()
+
+        return pairs.with_columns(
+            [
+                pl.col("left_id").cast(self._id_dtype),
+                pl.col("right_id").cast(self._id_dtype),
+                pl.col("score").cast(pl.Float32),
+            ]
         )

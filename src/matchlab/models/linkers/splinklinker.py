@@ -19,6 +19,7 @@ from splink import DuckDBAPI, SettingsCreator
 from splink import Linker as SplinkLibLinkerClass
 from splink.internals.linker_components.training import LinkerTraining
 
+from matchlab.core.duckdb import connect
 from matchlab.core.logging import logger
 from matchlab.models.linkers.base import Linker
 
@@ -160,9 +161,16 @@ class SplinkLinker(Linker):
     @field_validator("linker_settings", mode="before")
     @classmethod
     def load_linker_settings(cls, value: str | SettingsCreator) -> SettingsCreator:
-        """Load serialised settings into SettingsCreator."""
+        """Load serialised settings into SettingsCreator.
+
+        The JSON must hold the settings themselves. Splink would also take a file path,
+        but a document has no business pointing at files on whatever machine loads it.
+        """
         if isinstance(value, str):
-            value = SettingsCreator.from_path_or_dict(json.loads(value))
+            settings = json.loads(value)
+            if not isinstance(settings, dict):
+                raise ValueError("linker_settings must be a JSON object of settings")
+            value = SettingsCreator.from_path_or_dict(settings)
         return value
 
     @field_serializer("linker_settings")
@@ -225,7 +233,7 @@ class SplinkLinker(Linker):
         # Convert to pandas for Splink compatibility
         left_pd = left.with_columns(pl.col(self.left_id).cast(pl.String)).to_pandas()
         right_pd = right.with_columns(pl.col(self.right_id).cast(pl.String)).to_pandas()
-        db_api = DuckDBAPI()
+        db_api = DuckDBAPI(connection=connect())
         left_table = db_api.register(left_pd, dataset_display_name="l")
         right_table = db_api.register(right_pd, dataset_display_name="r")
 

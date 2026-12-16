@@ -13,10 +13,10 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 from typing import ClassVar
 
-import duckdb
 import polars as pl
 from pydantic import BaseModel, ConfigDict
 
+from matchlab.core.duckdb import connect
 from matchlab.core.sql import SQLQuery
 
 
@@ -69,6 +69,6 @@ def reject_id_output(names: Iterable[str]) -> None:
 
 def run_sql(query: SQLQuery, data: pl.DataFrame) -> pl.DataFrame:
     """Execute one DuckDB query against `data`, registered as `data`."""
-    with duckdb.connect(":memory:") as connection:
+    with connect() as connection:
         connection.register("data", data)
         return connection.sql(query).pl()

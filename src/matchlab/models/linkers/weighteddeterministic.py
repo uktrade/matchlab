@@ -2,10 +2,10 @@
 
 from typing import ClassVar
 
-import duckdb
 import polars as pl
 from pydantic import BaseModel, Field, field_validator
 
+from matchlab.core.duckdb import connect
 from matchlab.core.sql import SQLCondition
 from matchlab.models import comparison
 from matchlab.models.linkers.base import Linker
@@ -72,10 +72,6 @@ class WeightedDeterministicLinker(Linker):
         self._id_dtype_l = left[self.left_id].dtype
         self._id_dtype_r = right[self.right_id].dtype
 
-        # Used below but ruff can't detect
-        left_df = left.clone()  # noqa: F841
-        right_df = right.clone()  # noqa: F841
-
         match_subquery = []
         weights = []
 
@@ -117,14 +113,15 @@ class WeightedDeterministicLinker(Linker):
                     {total_weight} >= {self.threshold};
         """
 
-        return (
-            duckdb.sql(sql)
-            .pl()
-            .with_columns(
-                [
-                    pl.col("left_id").cast(self._id_dtype_l),
-                    pl.col("right_id").cast(self._id_dtype_r),
-                    pl.col("score").cast(pl.Float32),
-                ]
-            )
+        with connect() as connection:
+            connection.register("left_df", left)
+            connection.register("right_df", right)
+            matches = connection.sql(sql).pl()
+
+        return matches.with_columns(
+            [
+                pl.col("left_id").cast(self._id_dtype_l),
+                pl.col("right_id").cast(self._id_dtype_r),
+                pl.col("score").cast(pl.Float32),
+            ]
         )
