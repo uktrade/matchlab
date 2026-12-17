@@ -27,6 +27,7 @@ jobs:
       run: just test
 
   format-and-lint:
+    name: Format and lint
     runs-on: ubuntu-latest
 
     steps:
@@ -45,6 +46,7 @@ jobs:
       run: git diff --exit-code
 
   build:
+    name: Build
     runs-on: ubuntu-latest
 
     steps:
@@ -63,6 +65,7 @@ jobs:
         run: uv run zensical build --strict
 
   ci-success:
+    name: ci-success
     needs: [format-and-lint, test, build]
     runs-on: ubuntu-latest
 
