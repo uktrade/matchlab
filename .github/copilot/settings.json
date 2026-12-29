@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-engineering-hub": {
+      "source": { "source": "github", "repo": "uktrade/ai-engineering-hub" }
+    }
+  },
+  "enabledPlugins": {
+    "code-review@ai-engineering-hub": true,
+    "lucid-docs@ai-engineering-hub": true
+  }
+}
